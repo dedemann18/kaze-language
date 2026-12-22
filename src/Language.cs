@@ -13,7 +13,7 @@ using E=System.Linq.Expressions.Expression;
 static class Project {
     public static readonly string Home=Environment.GetEnvironmentVariable("KAZE_HOME")??Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Kaze");
     public static readonly string Packages=Path.Combine(Home,"packages");
-    static readonly Regex directive=new Regex(@"(?m)^[ \t]*(?:\+[ \t]*""([^""\r\n]+\.(?i:kaze|kz))""|use[ \t]+([a-zA-Z_]\w*))[ \t]*(?:>>[^\n]*)?$");
+    static readonly Lazy<Regex> directive=new Lazy<Regex>(()=>new Regex(@"(?m)^[ \t]*(?:\+[ \t]*""([^""\r\n]+\.(?i:kaze|kz))""|use[ \t]+([a-zA-Z_]\w*))[ \t]*(?:>>[^\n]*)?$"));
     public sealed class Origin {
         public int First,Original,Delta;
         public string File,Text;
@@ -30,7 +30,7 @@ static class Project {
     }
     public static string Expand(string code,string file) {
         code=code.Replace("\r\n","\n");
-        if((code.IndexOf('"')<0 && !code.Contains("use")) || !directive.IsMatch(code))return code;
+        if(((code.IndexOf('+')<0 || code.IndexOf('"')<0) && !code.Contains("use")) || !directive.Value.IsMatch(code))return code;
         var comparer=Path.DirectorySeparatorChar=='/'?StringComparer.Ordinal:StringComparer.OrdinalIgnoreCase;
         var seen=new HashSet<string>(comparer);
         var stack=new HashSet<string>(comparer);
@@ -48,7 +48,7 @@ static class Project {
                 output.Append(text,start,end-start);
                 for(;start<end;start++)if(text[start]=='\n'){line++;original++;}
             };
-            foreach(Match m in directive.Matches(text)){
+            foreach(Match m in directive.Value.Matches(text)){
                 emit(m.Index);
                 string name;
                 if(m.Groups[1].Success){
@@ -172,7 +172,7 @@ sealed partial class Compiler {
         foreach(Match m in Regex.Matches(text,@"(?<!\{)\{([a-zA-Z_][^{}\r\n""]*)\}")){
             parts.Add(E.Constant(text.Substring(last,m.Index-last).Replace("{{","{").Replace("}}","}")));
             var sub=new List<Token>();
-            foreach(Match part in lexer.Matches(m.Groups[1].Value)){
+            foreach(Match part in lexer.Value.Matches(m.Groups[1].Value)){
                 if(String.IsNullOrWhiteSpace(part.Value))continue;
                 sub.Add(new Token{Word=part.Value,Line=original.Line,Offset=original.Offset+m.Index+2+part.Index});
             }

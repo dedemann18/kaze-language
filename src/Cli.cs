@@ -4,6 +4,11 @@ using System.Text;
 using System.Threading;
 static class Cli {
     [STAThread] static int Main(string[] args){
+        if(args.Length==1 && args[0]=="--version"){Console.WriteLine(Release.Title);return 0;}
+        if(args.Length==1 && args[0]=="--libraries"){Console.Write(Resources.Read("libraries.txt"));return 0;}
+        return Execute(args);
+    }
+    static int Execute(string[] args){
         Console.OutputEncoding=new UTF8Encoding(false);
         if(Console.IsInputRedirected)Console.InputEncoding=new UTF8Encoding(false);
         var rt=new Runtime(Console.Write,Console.ReadLine);
@@ -12,8 +17,6 @@ static class Cli {
             rt.Cancel=stop.Token;
             Console.CancelKeyPress+=(s,e)=>{e.Cancel=true;stop.Cancel();};
             try{
-                if(args.Length==1&&args[0]=="--version"){Console.WriteLine(Release.Title);return 0;}
-                if(args.Length==1&&args[0]=="--libraries"){Console.Write(Resources.Read("libraries.txt"));return 0;}
                 if(args.Length==1&&args[0]=="packages"){Console.WriteLine(String.Join("\n",Project.Installed()));return 0;}
                 if(args.Length==2&&args[0]=="install"){Project.Install(args[1]);return 0;}
                 if(args.Length==2&&args[0]=="update"){Project.Update(args[1]);return 0;}

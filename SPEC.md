@@ -1,4 +1,4 @@
-# Kaze 1.0.0 language specification
+# Kaze 1.0.1 language specification
 
 ## Source and execution
 
@@ -15,6 +15,7 @@ program    = { statement [ NL ] | NL }
 block      = "{" { statement [ NL ] | NL } "}"
 binding    = "set" [ "ct" ] name [ type ] [ "=" ] expression
 type       = "int" | "number" | "bool" | "text" | "list" | "map"
+input      = "input" name [ string ] { name [ string ] }
 function   = [ "async" ] "fn" name "(" [ param { "," param } ] ")" block
 param      = name [ "=" literal ]
 return     = "return" [ expression { "," expression } ]
@@ -48,7 +49,7 @@ From low to high, binary precedence is OR, AND, equality, ordering, addition and
 | len(value) | Number of characters, list elements or keys |
 | number(value) | Numeric conversion or an error |
 | string(value) | Printable text |
-| input(prompt) | One automatically typed line |
+| input name "Prompt" | Statement reading one automatically typed line per name |
 | inputText(prompt) | One line kept as text, including leading zeroes |
 
 See the example programs for complete source. This document describes the common language. Compiler limits and diagnostic wording can evolve in subsequent releases.

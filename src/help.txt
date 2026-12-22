@@ -1,7 +1,6 @@
 len(value)|Count characters, items or map keys
 number(value)|Convert numeric text to a number
 string(value)|Turn a value into printable text
-input(prompt)|Detect a number, true, false or null. Otherwise keep text.
 inputText(prompt)|Keep the exact text, including leading zeros.
 isPrime(n)|Test whether a whole number is prime
 sqrt(n)|Square root of a nonnegative number

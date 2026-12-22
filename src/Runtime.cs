@@ -38,15 +38,36 @@ sealed partial class Runtime {
     int depth;
     readonly Random random = new Random();
     public readonly Dictionary<string,Func<object[],object>> Functions = new Dictionary<string,Func<object[],object>>();
-    static readonly Dictionary<string,int> libraryArity=new Dictionary<string,int>();
-    public readonly Dictionary<string,int> Arity;
-    static readonly Dictionary<string,string> libraryOwners=new Dictionary<string,string>();
-    public Dictionary<string,string> Owners { get { return libraryOwners; } }
+    // Most scripts use only statements. Defer library metadata until a
+    // function or import needs it. Never mutate the shared catalog.
+    static class Catalog {
+        internal static readonly Dictionary<string,int> Arity=new Dictionary<string,int>();
+        internal static readonly Dictionary<string,string> Owners=new Dictionary<string,string>();
+        static Catalog() {
+            foreach (var row in Resources.Read("libraries.txt").Split('\n')) {
+                var fields = row.Split('|');
+                foreach (var sig in fields.Skip(2)) {
+                    int open=sig.IndexOf('(');
+                    string name=sig.Substring(0,open);
+                    int arity=sig.Length==open+2 ? 0 : 1;
+                    for(int i=open+1;i<sig.Length;i++)if(sig[i]==',')arity++;
+                    Arity[name]=arity;
+                    Owners[name] = fields[0];
+                }
+            }
+        }
+    }
+    Dictionary<string,int> localArity;
+    public Dictionary<string,int> Arity {get{return localArity??Catalog.Arity;}}
+    public Dictionary<string,string> Owners {get{return Catalog.Owners;}}
+    public void DeclareFunction(string name,int count){
+        if(localArity==null)localArity=new Dictionary<string,int>(Catalog.Arity);
+        localArity[name]=count;
+    }
     public readonly HashSet<string> Imports = new HashSet<string> { "core" };
 
     public Runtime(Action<string> output, Func<string> input) {
         Write = output; Read = input;
-        Arity=new Dictionary<string,int>(libraryArity);
     }
     static Runtime() {
 #if PORTABLE
@@ -64,14 +85,7 @@ sealed partial class Runtime {
             }
         };
 #endif
-        foreach (var row in Resources.Read("libraries.txt").Split('\n')) {
-            var fields = row.Split('|');
-            foreach (var sig in fields.Skip(2)) {
-                string name = sig.Split('(')[0];
-                libraryArity[name] = sig.EndsWith("()") ? 0 : sig.Split(',').Length;
-                libraryOwners[name] = fields[0];
-            }
-        }
+
     }
 
     public void Poll() { Cancel.ThrowIfCancellationRequested(); }
@@ -182,7 +196,11 @@ sealed partial class Runtime {
     public static Slot[] Snapshot(object v) { if (v is string) return Characters(Text(v)).Select(ch=>new Slot(ch,true)).ToArray();
         if (v is Dictionary<string,Slot>) return Map(v).Keys.Select(k=>new Slot(k,true)).ToArray();
         return ListOf(v).Cells().ToArray(); }
-    public static Values Make(object[] items) { var list=new Values(items.Length); foreach(var v in items) list.Add(v); return list; }
+    public static Values Make(object[] items) {
+        if(items.Length==0)return new Values();
+        var list=items[0] is double ? new Values(items.Length) : Values.Mixed(items.Length);
+        foreach(var v in items) list.Add(v);
+        return list; }
     public static string Format(object v) {
         if (v is Job)return "<task>";
         if (v == null) return "null";

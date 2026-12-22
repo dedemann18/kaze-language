@@ -1,4 +1,4 @@
-core|Always available. Read input automatically and convert values.|len(value)|number(value)|string(value)|input(prompt)|inputText(prompt)
+core|Always available. Read input automatically and convert values.|len(value)|number(value)|string(value)|inputText(prompt)
 math|Prime tests, powers, rounding and trigonometry.|isPrime(n)|sqrt(n)|abs(n)|floor(n)|ceil(n)|round(n)|pow(base, exponent)|min(a, b)|max(a, b)|pi()|sin(radians)|cos(radians)
 lists|push and pop change a list. sorted, slice and reverse return new lists.|push(items, value)|pop(items)|first(items)|last(items)|contains(items, value)|reverse(items)|sorted(items)|slice(items, start, end)|join(items, separator)
 text|Search, split, replace and change letter case.|upper(s)|lower(s)|trim(s)|split(s, separator)|replace(s, find, with)|startsWith(s, prefix)|endsWith(s, suffix)

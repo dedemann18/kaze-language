@@ -29,7 +29,7 @@ sealed partial class Compiler {
         }
     }
     sealed class DynamicRequired : Exception {}
-    static readonly Regex lexer = new Regex(@"[ \t\r]+|>>[^\n]*|\n|""(?:\\.|[^""\\\n])*""|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|[+*/%\-]=|==|!=|<=|>=|&&|\|\||\*\*|.");
+    static readonly Lazy<Regex> lexer = new Lazy<Regex>(()=>new Regex(@"[ \t\r]+|>>[^\n]*|\n|""(?:\\.|[^""\\\n])*""|(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|[+*/%\-]=|==|!=|<=|>=|&&|\|\||\*\*|."));
     static readonly string[][] ops = {
         new[]{"or","||"},new[]{"and","&&"},new[]{"is","==","!=","="},
         new[]{"<",">","<=",">="},new[]{"+","-"},new[]{"*","/","%","mod"},new[]{"**"}
@@ -53,12 +53,41 @@ sealed partial class Compiler {
     public Compiler(Runtime rt,string source) {
         runtime=rt;
         int line=1;
-        foreach (Match m in lexer.Matches(source)) {
+        for (int start=0;start<source.Length;) {
             if ((tokens.Count & 1023)==0) rt.Poll();
-            string word=m.Value;
-            if (word=="\n" || (!char.IsWhiteSpace(word[0]) && !word.StartsWith(">>",StringComparison.Ordinal)))
-                tokens.Add(new Token {Word=word,Line=line,Offset=m.Index,Space=m.Index>0 && char.IsWhiteSpace(source[m.Index-1])});
-            if (word=="\n") line++;
+            int offset=start;
+            char ch=source[start];
+            if(ch==' '||ch=='\t'||ch=='\r'){start++;continue;}
+            if(ch=='>' && start+1<source.Length && source[start+1]=='>'){
+                int end=source.IndexOf('\n',start+2);
+                start=end<0?source.Length:end;
+                continue;
+            }
+            // Scan common ASCII tokens without retaining a Match per token.
+            // Fall back to the grammar for Unicode identifiers, strings and numbers.
+            bool id=ch=='_' || (uint)((ch|32)-'a')<26;
+            if(id){
+                do {start++;} while(start<source.Length &&
+                    (source[start]=='_' || (uint)((source[start]|32)-'a')<26 || (uint)(source[start]-'0')<10));
+                if(start<source.Length && source[start]>127)start=offset;
+            }else if("\n(){}[],;:".IndexOf(ch)>=0)start++;
+            else if(ch>='0' && ch<='9'){
+                do{start++;}while(start<source.Length && (uint)(source[start]-'0')<10);
+                if(start<source.Length && (source[start]>127 || ".eE".IndexOf(source[start])>=0))start=offset;
+            }else if(ch=='"'){
+                int end=source.IndexOf('"',start+1);
+                if(end>start && source.IndexOf('\\',start+1,end-start-1)<0 &&
+                   source.IndexOf('\n',start+1,end-start-1)<0)start=end+1;
+            }else if(ch<128 && ch!='.'){
+                start++;
+                if(start<source.Length && ((source[start]=='=' && "+-*/%=!<>".IndexOf(ch)>=0)
+                    || (source[start]==ch && "&|*".IndexOf(ch)>=0)))start++;
+            }
+            if(start==offset)start+=lexer.Value.Match(source,start).Length;
+            if(ch!='\n' && char.IsWhiteSpace(ch))continue;
+            string word=ch=='\n' ? "\n" : source.Substring(offset,start-offset);
+            tokens.Add(new Token {Word=word,Line=line,Offset=offset,Space=offset>0 && char.IsWhiteSpace(source[offset-1])});
+            if(ch=='\n')line++;
         }
         tokens.Add(new Token {Word="",Line=line,Offset=source.Length});
         tokens.Add(new Token {Word="",Line=line,Offset=source.Length});
@@ -68,20 +97,23 @@ sealed partial class Compiler {
             if (i>0 && tokens[i-1].Word!="\n") continue;
             pos=i;
             if(Word=="struct" && tokens[i+1].Word!="("){pos++;string rec=Name(); if(records.ContainsKey(rec))Fail("Duplicate structure."); records.Add(rec,Fields());continue;}
+            if(Word=="function" && tokens[i+1].Word!="(") Fail("Use fn instead of function.",i,"Example: fn twice(n) { return n * 2 }");
             bool asyncDef=Word=="async" && tokens[i+1].Word=="fn";if(asyncDef)pos++;
             if (Take("+")) {
                 if(End) Fail("Add a library name after +.",pos-1,"Example: + math time");
                 while(!End) {
-                    string lib=Word.StartsWith("\"") ? StringValue(Word) : Word;
+                    if(Word.StartsWith("\"")) Fail("Remove quotes around library names.",pos,"Use + math lists. Keep quotes around local files such as + \"helpers.kz\".");
+                    string lib=Word;
                     if(!runtime.Owners.ContainsValue(lib)) Fail("Unknown library '"+lib+"'.");
                     runtime.Imports.Add(lib); pos++;
                     if(!End && !tokens[pos].Space) Fail("Separate library names with spaces.",pos,"Example: + math time");
                 }
-            } else if (Take("fn") || Take("function")) {
+            } else if (Take("fn")) {
                 string name=Name();
+                if(name=="input") Fail("Use a different function name. input reads a line.",pos-1);
                 if (!functions.Add(name)) Fail("Function "+name+" is already defined.");
                 if(asyncDef)workers.Add(name);
-                var parameters=Parameters(name);runtime.Arity[name]=parameters.Count;Candidate(name,parameters);
+                var parameters=Parameters(name);runtime.DeclareFunction(name,parameters.Count);Candidate(name,parameters);
             }
         }
         foreach (string name in functions)
@@ -191,6 +223,8 @@ sealed partial class Compiler {
         return E.Assign(b.Local,initial);
     }
     E Assign(Binding b,E value) {
+        CounterMods counter;
+        if(counters.TryGetValue(b.Local,out counter))counter.Written=true;
         if (b.Locked) return E.Throw(E.New(typeof(Exception).GetConstructor(new[]{typeof(string)}),E.Constant("Cannot change a ct value.")));
         if(b.NativeInt)return E.Assign(b.Local,Call("Whole",Number(value)));
         if(b.Local.Type==typeof(long))return E.Assign(b.Local,E.Convert(Call("Whole",Number(value)),typeof(long)));
@@ -217,6 +251,7 @@ sealed partial class Compiler {
     }
     E Invoke(string name,int line) {
         int at=pos-2;
+        if(name=="input" && !functions.Contains(name)) Fail("Use input followed by a variable.",at,"Example: input age \"Age? \"");
         var args=Series(")",()=>Expr());
         if(name=="put" && args.Count==2 && !functions.Contains(name) && runtime.Imports.Contains("requests"))name="putJson";
         if(records.ContainsKey(name)){
@@ -335,6 +370,13 @@ sealed partial class Compiler {
             if(!double.IsInfinity(answer) && !double.IsNaN(answer))return E.Constant(answer);
         }
         if(native) return Call("Finite",expression);
+        // Adding a small literal to a finite local cannot overflow binary64.
+        if(op!=null && op.Left is ParameterExpression && op.Right is ConstantExpression &&
+           (op.NodeType==ExpressionType.Add || op.NodeType==ExpressionType.Subtract) &&
+           Math.Abs((double)((ConstantExpression)op.Right).Value)<=9007199254740991d){
+            arithmetic[op]=op;
+            return op;
+        }
         var n=E.Variable(typeof(double));
         var magnitude=E.Call(typeof(Math),"Abs",null,n);
         var check=E.Block(new[]{n},E.Assign(n,expression),
@@ -344,17 +386,47 @@ sealed partial class Compiler {
         return check;
     }
     // Keep integer remainders in the loop. Evaluate each operand exactly once.
-    static E Remainder(E a,E b) {
+    readonly Dictionary<E,E[]> remainders=new Dictionary<E,E[]>();
+    // Only immutable unit-step counters with checked literal bounds can
+    // skip the conversion guard. The body may reassign the loop variable,
+    // including inside a nested loop, so decide after parsing the whole body.
+    sealed class CounterMods : ExpressionVisitor {
+        public readonly Dictionary<E,E> Candidates=new Dictionary<E,E>();
+        public bool Written;
+        public override E Visit(E node) {
+            E replacement;
+            if(node!=null && Candidates.TryGetValue(node,out replacement))return replacement;
+            return base.Visit(node);
+        }
+    }
+    readonly Dictionary<E,CounterMods> counters=new Dictionary<E,CounterMods>();
+    E Remainder(E a,E b) {
+        if(b is ConstantExpression && b.Type==typeof(double)){
+            double k=(double)((ConstantExpression)b).Value;
+            if(k>=1 && k<=int.MaxValue && k==(int)k){
+                // The JIT can strength-reduce division by a constant.
+                var v=E.Variable(typeof(double));var i=E.Variable(typeof(int));
+                E guarded=E.Block(new[]{v,i},E.Assign(v,Number(a)),E.Assign(i,E.Convert(v,typeof(int))),
+                    E.Condition(E.Equal(v,E.Convert(i,typeof(double))),E.Convert(E.Modulo(i,E.Constant((int)k)),typeof(double)),Call("Mod",v,b)));
+                CounterMods counter;
+                if(counters.TryGetValue(a,out counter))counter.Candidates[guarded]=
+                    E.Convert(E.Modulo(E.Convert(a,typeof(int)),E.Constant((int)k)),typeof(double));
+                return guarded;
+            }
+        }
         var left=E.Variable(typeof(double));
         var right=E.Variable(typeof(double));
         var x=E.Variable(typeof(int));
         var y=E.Variable(typeof(int));
         E exact=E.AndAlso(E.Equal(left,E.Convert(x,typeof(double))),E.Equal(right,E.Convert(y,typeof(double))));
         E positive=E.GreaterThan(y,E.Constant(0));
-        return E.Block(new[]{left,right,x,y},
+        E value=E.Block(new[]{left,right,x,y},
             E.Assign(left,Number(a)),E.Assign(right,Number(b)),
             E.Assign(x,E.Convert(left,typeof(int))),E.Assign(y,E.Convert(right,typeof(int))),
             E.Condition(E.AndAlso(positive,exact),E.Convert(E.Modulo(x,y),typeof(double)),Call("Mod",left,right)));
+        if(a is ParameterExpression && b is ParameterExpression && a.Type==typeof(double) && b.Type==typeof(double))
+            remainders[value]=new[]{a,b};
+        return value;
     }
     E Binary(string op,E a,E b) {
         if(!native && (op=="+" || op=="-") && a.NodeType==ExpressionType.Convert && ((UnaryExpression)a).Operand.Type==typeof(long)){
@@ -368,6 +440,17 @@ sealed partial class Compiler {
             case "or": case "||": return E.OrElse(Bool(a),Bool(b));
             case "and": case "&&": return E.AndAlso(Bool(a),Bool(b));
             case "is": case "=": case "==": case "!=":
+                E[] operands;
+                if(numeric && b is ConstantExpression && (double)((ConstantExpression)b).Value==0 && remainders.TryGetValue(a,out operands)){
+                    var x=E.Variable(typeof(int));var y=E.Variable(typeof(int));
+                    E left=operands[0],right=operands[1];
+                    E exact=E.AndAlso(E.GreaterThan(y,E.Constant(0)),E.AndAlso(
+                        E.Equal(left,E.Convert(x,typeof(double))),E.Equal(right,E.Convert(y,typeof(double)))));
+                    E multiple=E.Block(new[]{x,y},E.Assign(x,E.Convert(left,typeof(int))),
+                        E.Assign(y,E.Convert(right,typeof(int))),E.Condition(exact,
+                        E.Equal(E.Modulo(x,y),E.Constant(0)),E.Equal(Call("Mod",left,right),E.Constant(0d))));
+                    return op=="!=" ? (E)E.Not(multiple) : multiple;
+                }
                 E same=numeric ? E.Equal(a,b) : (E)E.Call(typeof(object),"Equals",null,Box(a),Box(b));
                 return op=="!=" ? (E)E.Not(same) : same;
             case "+": return numeric ? Checked(E.Add(a,b)) : Call("Add",Box(a),Box(b));
@@ -386,7 +469,8 @@ sealed partial class Compiler {
         }
     }
     E Set() {
-        bool locked=Take("ct") || Take("constant");
+        if(Word=="constant" && tokens[pos+1].Word!="=") Fail("Use set ct instead of set constant.",pos,"Example: set ct limit 10");
+        bool locked=Take("ct");
         if (Word=="*" || (tokens[pos+1].Word=="[" && !tokens[pos+1].Space)) {
             if (locked) Fail("A ct value needs a name.");
             E cell=Ref(); Take("=");
@@ -420,7 +504,7 @@ sealed partial class Compiler {
         return E.IfThenElse(test,yes,no);
     }
     List<E> RangeBounds() {
-        if (Take("(")) return Series(")",()=>Number(Expr()));
+        if (Word=="(") Fail("Write the range without parentheses or commas.",pos,"Example: i from 1 10 step 2 { print i endl }");
         var bounds=new List<E> {Number(Atom()),Number(Expr())};
         if (Take("step")) bounds.Add(Number(Expr()));
         return bounds;
@@ -450,6 +534,7 @@ sealed partial class Compiler {
         E test, increment=E.Empty();
         var iteration=new Scope();
         E first=null,last=null,item=null;
+        CounterMods mods=null;
         ParameterExpression source=null;
         if (repeat) {
             var remaining=temps.Temp(typeof(double),"remaining");
@@ -481,6 +566,9 @@ sealed partial class Compiler {
                 setup.Add(E.Assign(end,Call("Whole",bounds[1])));
                 if(bounds.Count==2) {
                     first=index; last=end;
+                    if(!native && bounds.All(v=>v is ConstantExpression &&
+                        (double)((ConstantExpression)v).Value>=int.MinValue &&
+                        (double)((ConstantExpression)v).Value<=int.MaxValue))mods=new CounterMods();
                     test=E.LessThanOrEqual(index,end);
                     increment=E.PostIncrementAssign(index);
                 } else {
@@ -493,15 +581,20 @@ sealed partial class Compiler {
             scopes.Push(iteration);
             body.Add(Declare(name,value,false));
             item=iteration.Names[name].Local;
+            if(mods!=null)counters[item]=mods;
         }
         int line=Line;
         var block=(BlockExpression)Block();
+        if(mods!=null){
+            counters.Remove(item);
+            if(!mods.Written && mods.Candidates.Count>0)block=(BlockExpression)mods.Visit(block);
+        }
         body.Add(block);
         if (!isWhile && !repeat) scopes.Pop();
         // Check for cancellation every 1024 iterations of a tight loop.
         var ticks=temps.Temp(typeof(int),"ticks");
-        E poll=native ? E.Empty() : (E)E.IfThen(E.Equal(E.And(E.PostIncrementAssign(ticks),E.Constant(1023)),E.Constant(0)),Method("Poll"));
-        var loop=E.Loop(E.Block(Mark(line),poll,E.IfThen(E.Not(test),E.Break(exit)),
+        E poll=native ? E.Empty() : (E)E.IfThen(E.LessThanOrEqual(E.PreDecrementAssign(ticks),E.Constant(0)),E.Block(E.Assign(ticks,E.Constant(1024)),Method("Poll")));
+        var loop=E.Loop(E.Block(poll,Mark(line),E.IfThen(E.Not(test),E.Break(exit)),
             E.Block(iteration.Locals,body),E.Label(next),increment,E.Empty()),exit);
         var reduced=native ? null : Reduction(block,item,first,last);
         if(!boxed && block.Variables.Count==0 && block.Expressions.Count==3) {
@@ -537,11 +630,11 @@ sealed partial class Compiler {
         if(Take("enum")){string id=Name();var fields=Fields();return Declare(id,Call("Record",E.Constant(fields),ArrayOf(new List<E>()),E.Constant(true)),true);}
         if(Take("match"))return MatchValue();
         if(Take("await"))return Method("AwaitJob",Box(Expr()));
-        if(new[]{"+=","-=","*=","/=","%="}.Contains(tokens[pos+1].Word)){
+        if(tokens[pos+1].Word.Length==2 && tokens[pos+1].Word[1]=='=' && "+-*/%".IndexOf(tokens[pos+1].Word[0])>=0){
             var b=Require(Name());string op=Word.Substring(0,1);pos++;return Assign(b,Binary(op,b.Value,Expr()));
         }
         if(Word=="async" && tokens[pos+1].Word=="fn")pos++;
-        if (Take("fn") || Take("function")) {
+        if (Take("fn")) {
             if (!top) Fail("Define functions at the top level.");
             definitions.Add(pos); Name(); Parameters(); Lines(); Need("{");
             int opening=pos-1;
@@ -620,7 +713,7 @@ sealed partial class Compiler {
         string name=Name();
         if(Word!="(" && !runtime.Arity.ContainsKey(name))
             Fail("Unknown instruction '"+name+"'.",pos-1,Suggest(name,
-                new[]{"print","set","repeat","for","if","while","return","function","increase","decrease","assert","throw"},
+                new[]{"print","set","repeat","for","if","while","return","fn","increase","decrease","assert","throw"},
                 "Use set to assign a value, or call a function with parentheses."));
         Need("(");
         return Invoke(name,line);
@@ -677,7 +770,7 @@ sealed partial class Compiler {
     }
     BlockExpression Build() {
         worker=false;pos=nesting=0; next=exit=result=null;
-        scopes.Clear(); definitions.Clear(); arithmetic.Clear();
+        scopes.Clear(); definitions.Clear(); arithmetic.Clear();remainders.Clear();counters.Clear();
         scopes.Push(new Scope());
         var main=Statements(true);
         var setup=definitions.Select(Function).ToList();

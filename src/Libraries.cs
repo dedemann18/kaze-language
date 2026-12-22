@@ -181,7 +181,16 @@ sealed partial class Runtime {
         }
     }
     static string Prefix(string s,int n) {
-        return String.Concat(Characters(s).Take(n));
+        return n>=s.Length ? s : s.Substring(0,CharOffset(s,0,n));
+    }
+    static int CharOffset(string s,int offset,int count) {
+        while(count-->0 && offset<s.Length) offset+=char.IsSurrogatePair(s,offset)?2:1;
+        return offset;
+    }
+    static int CharCount(string s,int end) {
+        int count=end;
+        for(int i=0;i+1<end;i++)if(char.IsSurrogatePair(s,i)){count--;i++;}
+        return count;
     }
     static int CountArg(object value) {
         int count=Int(value);
@@ -203,14 +212,19 @@ sealed partial class Runtime {
                 int n=CountArg(a[2]);
                 return (double)Math.Sign(String.CompareOrdinal(Prefix(s,n),Prefix(Text(a[1]),n)));
             case "findChar": case "findLastChar": case "findText":
-                if(name!="findText" && Characters(Text(a[1])).Count()!=1) throw new Exception("Search for one character.");
+                if(name!="findText" && CharCount(Text(a[1]),Text(a[1]).Length)!=1) throw new Exception("Search for one character.");
                 int index=name=="findLastChar" ? s.LastIndexOf(other,StringComparison.Ordinal) : s.IndexOf(Text(a[1]),StringComparison.Ordinal);
-                return index<0 ? -1d : Characters(s.Substring(0,index)).Count();
-            case "partOfText": return String.Concat(Characters(s).Skip(CountArg(a[1])).Take(CountArg(a[2])));
+                return index<0 ? -1d : CharCount(s,index);
+            case "partOfText": {
+                int start=CharOffset(s,0,CountArg(a[1]));
+                return s.Substring(start,CharOffset(s,start,CountArg(a[2]))-start);
+            }
             case "flipText": return String.Concat(Characters(s).Reverse());
             case "lowercase": return s.ToLowerInvariant();
             case "uppercase": return s.ToUpperInvariant();
         }
+        if(name=="splitOnAny" && other!=null && other.Length==1 && !char.IsSurrogate(other[0]))
+            return Make(s.Split(new[]{other[0]},StringSplitOptions.RemoveEmptyEntries));
         var set=new HashSet<string>(Characters(Text(a[1])));
         if(name=="splitOnAny") {
             if(set.Count==0) return Make(new object[]{s});
@@ -252,8 +266,18 @@ sealed partial class Runtime {
         Poll();
         switch(command) {
             case "fileExists": return File.Exists(path);
-            case "readFile": return File.ReadAllText(path,utf8);
-            case "readLines": return Make(File.ReadAllLines(path,utf8));
+            case "readFile": using(var reader=new StreamReader(path,utf8,true,16384))return reader.ReadToEnd();
+            case "readLines": {
+                var lines=Values.Mixed(0);
+                using(var reader=new StreamReader(path,utf8,true,16384)){
+                    string row;
+                    while((row=reader.ReadLine())!=null){
+                        if((lines.Count&1023)==0)Poll();
+                        lines.Add(row);
+                    }
+                }
+                return lines;
+            }
             case "fileSize": return (double)new FileInfo(path).Length;
             case "createFile": using(File.Open(path,FileMode.CreateNew,FileAccess.Write)) {} break;
             case "copyFile": File.Copy(path,ResolveFile(Text(a[1])),false); break;
@@ -268,7 +292,7 @@ sealed partial class Runtime {
                 var stream=new FileStream(temp,FileMode.CreateNew,FileAccess.Write);
                 try {
                     using(stream)
-                    using(var writer=new StreamWriter(stream,utf8)) writer.Write(contents);
+                    using(var writer=new StreamWriter(stream,utf8,contents.Length>=16384 ? 16384 : 1024)) writer.Write(contents);
                     Poll();
                     if(File.Exists(path)) File.Replace(temp,path,null);
                     else File.Move(temp,path);

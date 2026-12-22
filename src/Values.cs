@@ -12,6 +12,9 @@ sealed class Values : IEnumerable<Slot> {
     int count;
     public int Count { get { return cells==null ? count : cells.Count; } }
     public Values(int capacity=0) { Data=capacity==0 ? Empty : new double[capacity]; }
+    public static Values Mixed(int capacity) {
+        return new Values {Data=null,cells=new List<Slot>(capacity)};
+    }
     public Values(double[] owned) { Data=owned; count=owned.Length; }
     static readonly Lazy<Vector<double>> LaneOffsets=new Lazy<Vector<double>>(()=>{
         var a=new double[Vector<double>.Count];
@@ -29,11 +32,12 @@ sealed class Values : IEnumerable<Slot> {
         int i=0;
         if(Vector.IsHardwareAccelerated && length>=Vector<double>.Count) {
             int width=Vector<double>.Count;
-            var value=new Vector<double>(constant);
+            var value=indices ? new Vector<double>(first)+LaneOffsets.Value : new Vector<double>(constant);
+            var stride=new Vector<double>(width);
             for(;i<=length-width;i+=width) {
                 if((i&16383)==0) rt.Poll();
-                if(indices)value=new Vector<double>(first+i)+LaneOffsets.Value;
                 value.CopyTo(Data,count+i);
+                if(indices)value+=stride;
             }
         }
         for(;i<length;i++) {
@@ -62,7 +66,7 @@ sealed class Values : IEnumerable<Slot> {
     }
     public List<Slot> Cells() {
         if(cells==null) {
-            var tmp=new List<Slot>(count);
+            var tmp=new List<Slot>(Math.Max(count,Data.Length));
             for(int i=0;i<count;i++) tmp.Add(new Slot(Data[i],false));
             cells=tmp;
             Data=null;
@@ -140,11 +144,21 @@ sealed partial class Runtime {
         Line=line;
         var data=list.Data;
         double total=(double)accumulator;
-        for(int i=0,n=list.Count;i<n;i++) {
-            if((i&16383)==0) Poll();
-            double next=total+data[i];
-            if(Math.Abs(next)>double.MaxValue) {accumulator=total; Finite(next);}
-            total=next;
+        // Preserve sequential addition. An overflow cannot become finite again.
+        // Replay only the failing chunk to recover the exact partial accumulator.
+        int n=list.Count;
+        for(int start=0;start<n;) {
+            Poll();
+            int end=start+Math.Min(n-start,16384);
+            double previous=total;
+            for(int i=start;i<end;i++)total+=data[i];
+            if(double.IsInfinity(total)||double.IsNaN(total)){
+                for(int i=start;i<end;i++){
+                    accumulator=previous;
+                    previous=Finite(previous+data[i]);
+                }
+            }
+            start=end;
         }
         accumulator=total;
         return true;

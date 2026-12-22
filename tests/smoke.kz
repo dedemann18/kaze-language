@@ -8,3 +8,37 @@ print "Kaze checks passed" endl
 
 + json testing
 expect(fromJson("[1,2]")[0],1)
+
+>> Check both paths of the integer remainder optimization.
+set largeValue 4294967297
+assert largeValue mod 2 is 1, "Large remainder"
+assert 5.5 mod 2 is 1.5, "Fractional remainder"
+set negative -5
+set divisor 2
+assert negative mod divisor != 0, "Negative remainder"
+assert negative mod 2 is -1, "Signed remainder"
+set totalMod 0
+i from 1 4 {
+    set totalMod totalMod + (i mod 3)
+}
+assert totalMod is 4, "Loop remainder"
+j from 1 2 {
+    set j 3.5
+    assert j mod 2 is 1.5, "Reassigned counter"
+}
+set countMixed ["tea", 3, true]
+assert countMixed[1] is 3, "Mixed list"
+set numeric 1.25e2
+assert numeric is 125, "Exponent"
+assert len("a🌱b") is 3, "Unicode length"
++ strings lists
+assert firstChars("a🌱b", 2) is "a🌱", "Prefix"
+assert partOfText("a🌱b", 1, 1) is "🌱", "Slice"
+assert findText("a🌱b", "b") is 2, "Search"
+assert len(splitOnAny("a,,b,c", ",")) is 3, "Split"
+set packed []
+index from 1 10001 { push(packed, index) }
+assert packed[10000] is 10001, "Vector tail"
+set packedSum 0
+item in packed { set packedSum packedSum + item }
+assert packedSum is 50015001, "Packed sum"
