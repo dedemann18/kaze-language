@@ -1,4 +1,4 @@
-# Kaze 1.0.0 Tempest
+# Kaze 1.0.0 - Tempest
 
 [Downloads](https://github.com/dedemann18/kaze-language/releases/tag/v1.0.0) · [Kaze Language](https://github.com/dedemann18/kaze-language) · [Kaze Core](https://github.com/dedemann18/kaze-core) · [Kaze IDE](https://github.com/dedemann18/kaze-ide)
 
@@ -43,3 +43,13 @@ dotnet run -c Release -- tests/smoke.kz
 Use --check file.kz to validate a script. Only run trusted code. The install, update, packages and publish commands work with single-file packages from a local path or a trusted shared folder set with KAZE_REGISTRY. KAZE_HOME sets the base directory for packages. Updates retain a backup.
 
 [Language specification](SPEC.md) · [Examples](examples) · [MIT](LICENSE)
+
+## Release names
+
+Kaze uses `major.minor.bugfix - major version name`. Every 1.x release is called **Tempest**.
+
+- A small fix takes 1.0.0 to **1.0.1 - Tempest**.
+- An important feature or a serious bug fix takes 1.0.0 to **1.1.0 - Tempest**. The bugfix number starts over at zero.
+- A new major version starts at **2.0.0** with a new name.
+
+Documentation edits alone leave the version unchanged.
