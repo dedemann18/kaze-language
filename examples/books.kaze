@@ -1,0 +1,19 @@
++ database
+
+>> SQLite keeps the reading list between runs.
+set db "Kaze-books.sqlite"
+executeSql(db, "CREATE TABLE IF NOT EXISTS books (title TEXT PRIMARY KEY, pages INTEGER)", [])
+fn addBook(title, pages) {
+    set sql "INSERT OR IGNORE INTO books VALUES (?, ?)"
+    executeSql(db, sql, [title, pages])
+}
+
+addBook("A Day on Mars", 74)
+addBook("The Midnight Train", 120)
+addBook("A Pocket of Stars", 42)
+
+set rows querySql(db, "SELECT title, pages FROM books WHERE pages < ? ORDER BY pages", [100])
+for each book in rows {
+    print "{book.title} has {book.pages} pages." endl
+}
+

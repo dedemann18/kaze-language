@@ -1,0 +1,20 @@
++ windows files
+
+window("Notes", 500, 372)
+set path "Kaze-notes.txt"
+set content ""
+if fileExists(path) {
+    set content readFile(path)
+}
+textArea("note", content, 18, 18, 464, 272)
+label("status", path, 18, 304, 332, 44)
+button("save", "Save", 366, 304, 116, 44)
+
+while nextEvent() is "save" {
+    try {
+        writeFile(path, getText("note"))
+        setText("status", "Saved to " + path)
+    } catch problem {
+        setText("status", problem)
+    }
+}

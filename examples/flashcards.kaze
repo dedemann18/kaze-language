@@ -1,0 +1,26 @@
++ windows
+
+set questions ["How many days in a week?", "What is 6 x 7?", "What is the capital of Romania?"]
+set answers ["7", "42", "Bucharest"]
+set card 0
+
+window("Flashcards", 440, 210)
+label("question", questions[card], 24, 16, 392, 48)
+label("answer", "", 24, 70, 392, 42)
+button("flip", "Show answer", 24, 138, 184, 46)
+button("next", "Next card", 232, 138, 184, 46)
+setColors("next", "#FFFFFF", "#424958")
+
+while true {
+    set action nextEvent()
+    if action is "" { break }
+    if action is "flip" {
+        setText("answer", answers[card])
+    }
+    if action is "next" {
+        set card (card + 1) mod len(questions)
+        setText("question", questions[card])
+        setText("answer", "")
+    }
+}
+

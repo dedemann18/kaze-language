@@ -1,0 +1,12 @@
++ maps text
+
+set line "Rain on the roof rain on the street"
+set counts map()
+for each word in split(lower(line), " ") {
+    set count getOr(counts, word, 0)
+    put(counts, word, count + 1)
+}
+for each word in counts {
+    print word " appears " counts[word] " time(s)" endl
+}
+

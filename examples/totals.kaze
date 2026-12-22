@@ -1,0 +1,5 @@
++ json testing matrix
+set data fromJson("[[2,3],[4,5]]")
+set answer matrixMultiply(data, identity(2))
+expect(answer[1][0], 4)
+print "Result = {answer}" endl

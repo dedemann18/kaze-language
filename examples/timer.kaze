@@ -1,0 +1,11 @@
++ time
+
+fn countdown(seconds) {
+    i from seconds 1 step -1 {
+        print i endl
+        wait(1000)
+    }
+    print "Done!" endl
+}
+
+countdown(5)

@@ -1,0 +1,264 @@
+len(value)|Count characters, items or map keys
+number(value)|Convert numeric text to a number
+string(value)|Turn a value into printable text
+input(prompt)|Detect a number, true, false or null. Otherwise keep text.
+inputText(prompt)|Keep the exact text, including leading zeros.
+isPrime(n)|Test whether a whole number is prime
+sqrt(n)|Square root of a nonnegative number
+abs(n)|Distance from zero
+floor(n)|Round down
+ceil(n)|Round up
+round(n)|Round to nearest, ties upward
+pow(base, exponent)|Raise base to exponent
+min(a, b)|Smaller number
+max(a, b)|Larger number
+pi()|Return π
+sin(radians)|Sine of an angle
+cos(radians)|Cosine of an angle
+push(items, value)|Append value and return the new length
+pop(items)|Remove and return the last item
+first(items)|Read the first item
+last(items)|Read the last item
+contains(items, value)|Test whether the list holds value
+reverse(items)|Return a reversed copy
+sorted(items)|Return an ascending copy
+slice(items, start, end)|Copy positions from start up to but excluding end
+join(items, separator)|Combine items into text with separator between them
+upper(s)|Convert to uppercase
+lower(s)|Convert to lowercase
+trim(s)|Remove surrounding whitespace
+split(s, separator)|Split text into a list at each separator
+replace(s, find, with)|Replace every matching part
+startsWith(s, prefix)|Test the beginning of s
+endsWith(s, suffix)|Test the end of s
+sum(items)|Add all numbers
+mean(items)|Compute the arithmetic average
+median(items)|Find the middle value of sorted data
+variance(items)|Average the squared distances from the mean
+random()|Random number from 0 up to but excluding 1
+randomInt(min, max)|Random whole number including both limits
+choose(items)|Pick a random item
+millis()|Milliseconds since January 1, 1970 UTC
+today()|Local date as text
+clock()|Local time as text
+wait(milliseconds)|Pause execution. Use wait(1000) for one second
+distance(x1, y1, x2, y2)|Straight-line distance between two points
+circleArea(radius)|Area of a circle
+degrees(radians)|Convert radians to degrees
+radians(degrees)|Convert degrees to radians
+binary(n)|Whole number as base-2 text
+hex(n)|Whole number as base-16 text
+character(code)|Unicode code point to character
+code(s)|First character to Unicode code point
+map()|Create an empty dictionary
+put(data, key, value)|Add or replace a text key and return its value
+hasKey(data, key)|Check if key exists
+getOr(data, key, fallback)|Read key or use fallback if absent
+keys(data)|List all keys
+values(data)|List all stored values
+erase(data, key)|Remove a key and report success
+typeOf(value)|Return the type name
+isNumber(value)|Check for a number
+isText(value)|Check for text
+isList(value)|Check for a list
+isMap(value)|Check for a dictionary
+isPointer(value)|Check for a pointer
+isBoolean(value)|Check for true or false
+unique(items)|Keep one of each value
+union(left, right)|Distinct values in either list
+intersection(left, right)|Distinct values in both lists
+difference(left, right)|Distinct values in left but not right
+subset(left, right)|Check whether every left item appears in right
+range(start, end)|List consecutive integers in either direction
+concat(left, right)|Join two lists in order
+zip(left, right)|Pair corresponding items until one list ends
+flatten(rows)|Combine a list of lists into one list
+indexOf(items, value)|First matching position or -1
+countOf(items, value)|Count matching items
+take(items, count)|Copy the first count items
+skip(items, count)|Copy everything after the first count items
+dot(left, right)|Sum products of matching entries
+magnitude(vector)|Length of the vector
+vectorAdd(left, right)|Add matching entries
+vectorSubtract(left, right)|Subtract right entries from left
+scale(vector, factor)|Multiply each entry by factor
+vectorDistance(left, right)|Straight-line distance between two vectors
+tan(angle)|Tangent in radians
+asin(n)|Inverse sine, result in radians
+acos(n)|Inverse cosine, result in radians
+atan(n)|Inverse tangent, result in radians
+atan2(y, x)|Angle of point (x,y) in radians. Pass y first
+sinh(n)|Hyperbolic sine
+cosh(n)|Hyperbolic cosine
+tanh(n)|Hyperbolic tangent
+clamp(n, low, high)|Limit n to the interval from low to high
+lerp(start, end, amount)|Interpolate between endpoints. Use 0.5 for halfway
+log(n, base)|Logarithm in the given base
+ln(n)|Natural logarithm
+exp(n)|Raise e to n
+sign(n)|Return -1, 0 or 1 according to sign
+truncate(n)|Drop the fractional part toward zero
+square(n)|Multiply n by itself
+celsius(f)|Fahrenheit to Celsius
+fahrenheit(c)|Celsius to Fahrenheit
+kelvin(c)|Celsius to kelvin
+kilometers(miles)|Miles to kilometers
+miles(kilometers)|Kilometers to miles
+centimeters(inches)|Inches to centimeters
+inches(centimeters)|Centimeters to inches
+metersPerSecond(kph)|Kilometers per hour to meters per second
+kph(metersPerSecond)|Meters per second to kilometers per hour
+fixed(n, digits)|Format with digits decimal places
+percent(ratio)|Format a fraction as a percentage
+padLeft(text, width)|Add spaces on the left up to width
+padRight(text, width)|Add spaces on the right up to width
+repeatText(text, count)|Repeat text count times
+titleCase(text)|Convert text to title case
+words(text)|Split at whitespace
+lines(text)|Split into individual lines
+includes(text, part)|Check for a substring
+reverseText(text)|Reverse character order
+letters(text)|List individual characters
+isBlank(text)|Test for empty or whitespace-only text
+date(year, month, day)|Make a date string
+weekday(date)|Return the day name
+addDays(date, count)|Move a date forward or backward
+daysBetween(start, end)|Days from start to end
+leapYear(year)|Check whether February has 29 days
+daysInMonth(year, month)|Number of days in the month
+rgb(red, green, blue)|Make a list of three color channels
+toHex(color)|Convert RGB to #RRGGBB
+fromHex(text)|Read hexadecimal color text as RGB
+mix(left, right, amount)|Blend two RGB lists. Use 0.5 for halfway
+enqueue(items, value)|Add to the back and return the length
+dequeue(items)|Remove and return the front item
+peek(items)|Read the front without removing it
+empty(items)|Check for zero items
+clear(items)|Remove every item in place
+all(items)|Test whether all items are truthy
+any(items)|Test whether any item is truthy
+none(items)|Test whether no item is truthy
+xor(left, right)|Test whether exactly one input is truthy
+select(condition, yes, no)|Choose yes when true, otherwise no
+otherwise(value, fallback)|Use fallback only when value is null
+utf8(text)|Encode text as a list of bytes
+fromUtf8(bytes)|Decode UTF-8 bytes into text
+base64(text)|Encode text as Base64
+unbase64(text)|Decode Base64 into text
+filesFolder()|Return the current script folder
+listFiles()|List filenames beside the script
+listFilesAt(folder)|List filenames in a chosen folder
+createFolder(folder)|Create a folder and missing parents
+fileExists(path)|Check whether a file exists
+createFile(path)|Create a new empty file, failing if it exists
+writeFile(path, text)|Create or overwrite a UTF-8 file
+appendFile(path, text)|Add text at the end of a file
+readFile(path)|Read the whole file as text
+readLines(path)|Read a file as a list of lines
+fileSize(path)|Return the length in bytes
+copyFile(path, destination)|Copy to a new path without overwriting
+renameFile(path, destination)|Move or rename to a new path
+deleteFile(path)|Permanently remove a file. False if missing
+textLength(s)|Count Unicode characters
+compareText(a, b)|Compare text. Return -1, 0 or 1
+compareFirst(a, b, count)|Compare only the first count characters
+copyText(s)|Return the original text
+firstChars(s, count)|Copy up to count characters
+combineText(a, b)|Join two strings
+appendFirst(a, b, count)|Append up to count characters of b
+findChar(s, character)|First position of one character
+findLastChar(s, character)|Last position of one character
+findText(s, part)|First position of a substring
+splitOnAny(s, separators)|Split on any separator and omit empty pieces
+countLeading(s, accepted)|Count initial characters in accepted
+countUntil(s, rejected)|Count initial characters outside rejected
+partOfText(s, start, count)|Copy count characters starting at start
+compareIgnoringCase(a, b)|Compare ignoring letter case
+flipText(s)|Reverse a string
+duplicateText(s)|Return the same text value
+findAny(s, characters)|First position of any listed character
+lowercase(s)|Convert to lowercase
+uppercase(s)|Convert to uppercase
+window(title, width, height)|Create one window with pixel dimensions
+label(id, text, x, y, width, height)|Place a text label at x,y
+button(id, text, x, y, width, height)|Place a button that sends its ID on click
+textBox(id, text, x, y, width, height)|Place a single-line text field
+textArea(id, text, x, y, width, height)|Place a multiline text editor
+checkBox(id, text, x, y, width, height)|Place a checkbox that sends its ID on click
+showWindow()|Display the window without waiting
+nextEvent()|Show and wait for a click. Empty text means closed
+closeWindow()|Close the active window
+getText(id)|Read a control by ID
+setText(id, text)|Change the displayed text
+setEnabled(id, enabled)|Use false to disable interaction
+setVisible(id, visible)|Use false to hide the control
+setColors(id, foreground, background)|Set text and fill colors as #RRGGBB
+background(color)|Set the window fill as #RRGGBB
+windowTitle(title)|Change the title bar text
+isChecked(id)|Read the check state
+setChecked(id, checked)|Pass true to tick or false to untick
+windowOpen()|Show the window. False after close.
+clearScreen(color)|Fill the next frame with #RRGGBB.
+gradient(top, bottom)|Fill the frame with a vertical color blend.
+circle(x, y, radius, color)|Draw a filled circle around x and y.
+rectangle(x, y, width, height, color)|Fill a rectangle.
+line(x1, y1, x2, y2, color)|Draw a line between two points.
+drawText(text, x, y, size, color)|Draw text using a point size.
+drawImage(path, x, y, width, height)|Draw an image scaled to fit.
+render()|Display the completed frame.
+saveFrame(path)|Write the current drawing to PNG.
+keyDown(key)|Check a key such as Space, Left or A.
+mouseX()|Horizontal position of the pointer.
+mouseY()|Vertical position of the pointer.
+mouseDown()|Check the primary button in this window.
+playSound(path)|Play once without waiting.
+loopSound(path)|Repeat a WAV until stopped.
+stopSound()|Stop the active WAV.
+imageWidth(path)|Width in pixels.
+imageHeight(path)|Height in pixels.
+resizeImage(source, destination, width, height)|Save a resized PNG to a new path.
+barChart(values, path)|Save vertical bars scaled to the largest value.
+lineChart(values, path)|Save a line chart with point markers.
+fallDistance(seconds, gravity)|Distance fallen from rest.
+nextSpeed(speed, acceleration, seconds)|Apply constant acceleration.
+circlesTouch(x1, y1, r1, x2, y2, r2)|Test for overlap or contact.
+transpose(rows)|Turn columns into rows.
+matrixMultiply(left, right)|Multiply compatible matrices.
+identity(size)|Build a square identity matrix.
+cpuCount()|Number of logical processors.
+isReady(job)|Check whether an async task finished.
+parallelScale(items, factor)|Multiply a numeric list across CPU workers for large inputs.
+expect(actual, expected)|Check a scalar result for equality.
+expectNear(actual, expected, tolerance)|Check numbers within an absolute tolerance.
+matches(text, pattern)|Does any part match the pattern?
+findMatches(text, pattern)|List all nonoverlapping matches.
+replaceMatches(text, pattern, replacement)|Replace every match.
+toJson(value)|Encode text, numbers, maps, lists, booleans or null.
+fromJson(text)|Read JSON as Kaze values.
+getTextFrom(url)|Download text with an HTTPS GET.
+postJson(url, value)|Send a JSON value and return response text.
+osName()|Operating system version reported to the program.
+memoryUsed()|Current process memory in bytes.
+memoryTotal()|Installed physical memory in bytes.
+cpuTime()|Processor time used by this process in milliseconds.
+copyTextToClipboard(text)|Replace clipboard contents with text.
+clipboardText()|Read clipboard text.
+executeSql(path, sql, parameters)|Run one statement and return the changed row count.
+querySql(path, sql, parameters)|Read one statement as a list of column maps.
+zipFile(source, destination)|Create a ZIP containing one file.
+zipEntries(path)|List names inside an archive.
+zipText(path, entry)|Read a UTF-8 entry.
+unzipFile(path, entry, destination)|Copy one entry to a new file you choose.
+progressBar(done, total)|Return a printable progress bar.
+terminalColor(name)|Set the foreground color in a Windows console.
+cursorAt(column, row)|Move the console cursor.
+resetColors()|Restore the default console colors.
+get(url)|Read a URL. Check response.ok, status, headers and body. A 404 is a response.
+post(url, body)|POST text or a JSON map or list.
+putJson(url, body)|Replace data using PUT. You can also write put(url, body).
+patch(url, body)|PATCH text or JSON data.
+delete(url)|Request removal of a resource.
+request(method, url, body, headers, timeoutMs)|Send a custom request. Pass null for absent body or headers. Use a map for Authorization and other headers.
+upload(url, path)|POST a local file as raw bytes.
+download(url, path)|Save a successful GET to a new file without overwriting existing files.
+env(name)|Read an environment variable, or return null if missing. Never print secrets.

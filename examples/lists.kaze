@@ -1,0 +1,10 @@
++ lists stats
+
+set scores [9, 4, 7]
+push(scores, 8)
+
+score in sorted(scores) {
+    print score endl
+}
+
+print "Mean = " mean(scores) endl

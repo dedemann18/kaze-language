@@ -1,0 +1,6 @@
++ geometry
+
+set a [0, 0]
+set b [3, 4]
+set d distance(a[0], a[1], b[0], b[1])
+print "Distance = " d endl

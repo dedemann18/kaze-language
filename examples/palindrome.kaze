@@ -1,0 +1,15 @@
++ strings text
+
+>> Ignore spaces and upper-case letters.
+set phrase inputText("Try Never odd or even: ")
+set letters lower(replace(phrase, " ", ""))
+set backwards flipText(letters)
+print "{letters} / {backwards}" endl
+if letters is "" {
+    print "Try typing a word." endl
+} else if letters is backwards {
+    print "It reads the same both ways!" endl
+} else {
+    print "Try a different word." endl
+}
+

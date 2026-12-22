@@ -1,0 +1,7 @@
++ random convert
+
+set a randomInt(1, 6)
+set b randomInt(1, 6)
+print "Rolls: " a " and " b endl
+print "Sum: " a+b endl
+print "Binary: " binary(a+b) endl

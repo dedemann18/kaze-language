@@ -1,0 +1,11 @@
+>> Return a number so the caller can use it again.
+fn doubleIt(n) {
+    return n * 2
+}
+
+input start "Give me a number: "
+set twice doubleIt(start)
+set fourTimes doubleIt(twice)
+print "Double is {twice}." endl
+print "Double that again and you get {fourTimes}." endl
+

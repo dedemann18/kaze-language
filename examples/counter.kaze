@@ -1,0 +1,17 @@
+>> Run with F5, then try Export Windows app from the Save menu.
++ windows
+
+window("Counter", 320, 162)
+label("total", "Count: 0", 24, 18, 272, 42)
+button("add", "Add one", 24, 78, 162, 46)
+button("reset", "Reset", 198, 78, 98, 46)
+setColors("reset", "#FFFFFF", "#424958")
+
+set count 0
+while true {
+    set event nextEvent()
+    if event is "" { break }
+    if event is "add" { increase count }
+    if event is "reset" { set count 0 }
+    setText("total", "Count: " + count)
+}

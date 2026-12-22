@@ -1,0 +1,10 @@
+fn twice(n) { return n * 2 }
+set total int 0
+i from 1 10 { total += twice(i) }
+assert total is 110, "Range calculation failed"
+assert len("Kaze") is 4, "Length failed"
+assert number("45") is 45, "Conversion failed"
+print "Kaze checks passed" endl
+
++ json testing
+expect(fromJson("[1,2]")[0],1)

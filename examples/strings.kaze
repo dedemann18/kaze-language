@@ -1,0 +1,6 @@
++ strings
+
+set text "red,green,blue"
+for each color in splitOnAny(text, ",") {
+    print uppercase(color) " has " textLength(color) " letters" endl
+}

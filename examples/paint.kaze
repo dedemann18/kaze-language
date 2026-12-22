@@ -1,0 +1,13 @@
++ windows graphics mouse keyboard time
+window("Light trails", 640, 400)
+while windowOpen() {
+    gradient("#15172D", "#32244E")
+    drawText("Move the mouse. Click to change color.", 24, 24, 15, "#FFFFFF")
+    set tint "#65E4DA"
+    if mouseDown() { set tint "#FF986D" }
+    line(320, 200, mouseX(), mouseY(), tint)
+    circle(mouseX(), mouseY(), 20, tint)
+    render()
+    if keyDown("Escape") { break }
+    wait(16)
+}

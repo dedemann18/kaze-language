@@ -1,0 +1,7 @@
+>> Each step is one block wider.
+set blocks ""
+repeat 6 times {
+    set blocks blocks + "#"
+    print blocks endl
+}
+

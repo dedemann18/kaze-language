@@ -1,0 +1,5 @@
++ text time
+
+input name "Your name? "
+print "Hello, " upper(trim(name)) "!" endl
+print "Today is " today() endl

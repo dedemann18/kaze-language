@@ -1,0 +1,10 @@
++ format
+
+fn fahrenheit(celsius) {
+    return celsius * 9 / 5 + 32
+}
+
+input degrees "Degrees Celsius: "
+set answer fixed(fahrenheit(degrees), 1)
+print "{degrees} C = {answer} F" endl
+

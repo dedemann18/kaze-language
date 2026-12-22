@@ -1,0 +1,21 @@
++ random
+
+>> Three guesses are enough if you start in the middle.
+set secret randomInt(1, 7)
+set won false
+turn from 1 3 {
+    print "Turn {turn} of 3" endl
+    input guess "Pick a number from 1 to 7: "
+    if guess is secret {
+        print "You found it!" endl
+        set won true
+        break
+    }
+    if guess < secret {
+        print "Higher!" endl
+    } else {
+        print "Lower!" endl
+    }
+}
+if not won { print "It was {secret}." endl }
+

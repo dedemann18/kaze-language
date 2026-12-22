@@ -1,0 +1,27 @@
+>> A factor pair always has a member at or below √n.
+fn prime(n) {
+    if n < 2 {
+        return false
+    }
+    set divisor 2
+    while divisor * divisor <= n {
+        if n mod divisor is 0 {
+            return false
+        }
+        set divisor divisor + 1
+    }
+    return true
+}
+
+fn printPrimes(i) {
+    set candidate 2
+    count from 1 i {
+        while not prime(candidate) {
+            set candidate candidate + 1
+        }
+        print candidate endl
+        set candidate candidate + 1
+    }
+}
+
+printPrimes(10)

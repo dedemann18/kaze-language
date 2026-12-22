@@ -1,0 +1,14 @@
++ maps
+
+set bag map()
+put(bag, "apples", 2)
+put(bag, "pears", 4)
+
+repeat 3 times {
+    set bag["apples"] bag["apples"] + 1
+}
+
+for each fruit in bag {
+    print fruit " = " bag[fruit] endl
+}
+assert bag["apples"] is 5, "Check the apple count."

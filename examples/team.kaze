@@ -1,0 +1,15 @@
+>> A small scoreboard
+struct Player { name, points }
+enum Side { home, away }
+fn result(points, bonus = 2) {
+    return points + bonus, bonus
+}
+set player Player("Mira", 7)
+set total, extra result(player.points)
+set player.points total
+set side Side.home
+match side {
+    Side.home { print "Home" endl }
+    else { print "Away" endl }
+}
+print "{player.name} scored {player.points} including {extra} bonus points." endl

@@ -1,0 +1,13 @@
++ files
+
+>> Save this example first to keep the postcard beside it.
+set path "Kaze-postcard.txt"
+if fileExists(path) {
+    print "Opening your existing postcard." endl
+} else {
+    createFile(path)
+    writeFile(path, "Greetings from a very small program!")
+}
+print readFile(path) endl
+print "Folder: " filesFolder() endl
+

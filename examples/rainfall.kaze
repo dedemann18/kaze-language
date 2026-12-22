@@ -1,0 +1,13 @@
++ charts stats files
+
+>> Each number represents one day of rain in millimeters.
+set rain [2, 0, 7, 4, 1, 9, 3]
+print "This week: " sum(rain) " mm" endl
+set path "Kaze-rain.png"
+if fileExists(path) {
+    print "The chart already exists. Choose a new name to save another." endl
+} else {
+    barChart(rain, path)
+    print "Saved {path} in " filesFolder() endl
+}
+

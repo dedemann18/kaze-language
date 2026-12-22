@@ -1,0 +1,8 @@
+>> Add two numbers and print the sum ten times
+set x 5
+set ct y 5
+set s x+y
+
+i from 1 10 {
+    print "x+y= " s endl
+}

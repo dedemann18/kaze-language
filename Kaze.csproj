@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>kaze-language</AssemblyName>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <DefineConstants>PORTABLE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Remove="src/Windows.cs;src/Canvas.cs;src/Sql.cs" />
+    <EmbeddedResource Include="src/portable.txt" LogicalName="libraries.txt" />
+  </ItemGroup>
+</Project>

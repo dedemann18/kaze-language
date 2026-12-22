@@ -1,0 +1,9 @@
++ time
+async fn prepare(n) {
+    wait(50)
+    return n * 2
+}
+set job prepare(21)
+set score int 0
+score += await job
+print "The result is {score}." endl

@@ -1,0 +1,10 @@
+>> Try converting text to a number
+try {
+    set age number("oops")
+    if age < 0 {
+        throw "Age cannot be negative."
+    }
+    print age endl
+} catch problem {
+    print "Please try again. " problem endl
+}

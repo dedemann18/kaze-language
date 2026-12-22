@@ -1,0 +1,18 @@
++ text
+
+fn ask(question, answer) {
+    set reply inputText(question)
+    if lower(trim(reply)) is answer {
+        print "Correct!" endl
+        return 1
+    }
+    print "The answer was {answer}." endl
+    return 0
+}
+
+set score 0
+score += ask("Which planet do we live on? ", "earth")
+score += ask("How many sides has a triangle? ", "3")
+score += ask("What is frozen water called? ", "ice")
+print "You scored {score} out of 3." endl
+

@@ -1,0 +1,9 @@
++ colors format
+
+set cyan fromHex("#4EE5E0")
+set coral fromHex("#FF7D6D")
+i from 0 4 {
+    set amount i / 4
+    set shade mix(cyan, coral, amount)
+    print padLeft(percent(amount), 4) "  " toHex(shade) endl
+}

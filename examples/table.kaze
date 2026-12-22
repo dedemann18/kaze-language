@@ -1,0 +1,6 @@
+>> Pick a number and build its multiplication table.
+input n "Which table? "
+i from 1 10 {
+    print "{n} x {i} = {n * i}" endl
+}
+

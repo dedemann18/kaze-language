@@ -1,0 +1,6 @@
+set seconds 5
+repeat seconds times {
+    print seconds endl
+    decrease seconds by 1
+}
+print "Go!" endl

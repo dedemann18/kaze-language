@@ -1,0 +1,16 @@
+>> & takes a pointer. * follows it.
+fn doubleValue(pointer) {
+    set *pointer *pointer * 2
+}
+
+set score 21
+set p &score
+
+print "Before: " score endl
+doubleValue(p)
+print "After:  " score endl
+
+>> A pointer can also refer to a list item.
+set values [5, 10, 15]
+doubleValue(&values[1])
+print values endl

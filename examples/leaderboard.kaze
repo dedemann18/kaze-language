@@ -1,0 +1,19 @@
++ lists
+
+struct Runner { name, seconds }
+set runners [
+    Runner("Mira", 16),
+    Runner("Theo", 14),
+    Runner("Iris", 15)
+]
+
+>> The shortest time wins.
+set fastest first(runners)
+for each runner in runners {
+    print "{runner.name} finished in {runner.seconds} seconds." endl
+    if runner.seconds < fastest.seconds {
+        set fastest runner
+    }
+}
+print "Winner: {fastest.name}!" endl
+

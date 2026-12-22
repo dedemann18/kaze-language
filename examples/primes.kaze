@@ -1,0 +1,19 @@
+>> Print the first i prime numbers
++ math
+
+fn printPrimes(i) {
+    set number 2
+    set found 0
+
+    while found < i {
+        if isPrime(number) {
+            print number endl
+            set found found + 1
+        }
+        set number number + 1
+    }
+}
+
+set ct i 10
+print "First " i " prime numbers" endl endl
+printPrimes(i)

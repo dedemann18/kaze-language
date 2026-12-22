@@ -1,0 +1,18 @@
++ text
+
+print "A paper boat floats past a fork in the river." endl
+set path lower(trim(inputText("Go left or right? ")))
+match path {
+    "left" {
+        print "You drift into a cave." endl
+        set choice lower(trim(inputText("Sing or listen? ")))
+        if choice is "sing" {
+            print "The echo sings a harmony." endl
+        } else {
+            print "You hear a waterfall behind the rocks." endl
+        }
+    }
+    "right" { print "A duck guides you to a sunlit pond." endl }
+    else { print "You rest on the riverbank." endl }
+}
+
