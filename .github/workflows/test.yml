@@ -15,6 +15,20 @@ jobs:
           dotnet-version: '8.0.x'
       - run: dotnet build -c Release
       - run: dotnet run --no-build -c Release -- tests/smoke.kz
+      - name: Package native host and run Unix integration tests
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          case "$(uname -m)" in x86_64) arch=x64 ;; arm64|aarch64) arch=arm64 ;; *) exit 2 ;; esac
+          case "$RUNNER_OS" in Linux) os=linux ;; macOS) os=osx ;; esac
+          bash scripts/package.sh "$os-$arch"
+          bash tests/unix.sh "$PWD/dist/kaze-language-$os-$arch/kaze-language"
+      - uses: actions/upload-artifact@v4
+        if: runner.os != 'Windows'
+        with:
+          name: kaze-language-${{ runner.os }}-${{ runner.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
   windows:
     runs-on: windows-latest
     steps:

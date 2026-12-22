@@ -21,3 +21,4 @@ work/native-tests-*/
 work/examples-*/
 .DS_Store
 test-http-*/
+dist/

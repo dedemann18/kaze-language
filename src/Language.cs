@@ -31,8 +31,9 @@ static class Project {
     public static string Expand(string code,string file) {
         code=code.Replace("\r\n","\n");
         if((code.IndexOf('"')<0 && !code.Contains("use")) || !directive.IsMatch(code))return code;
-        var seen=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var stack=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var comparer=Path.DirectorySeparatorChar=='/'?StringComparer.Ordinal:StringComparer.OrdinalIgnoreCase;
+        var seen=new HashSet<string>(comparer);
+        var stack=new HashSet<string>(comparer);
         var map=new List<Origin>();
         var output=new StringBuilder();
         int size=0,line=1;

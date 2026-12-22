@@ -35,3 +35,4 @@ system|Read local runtime information.|osName()|memoryUsed()|memoryTotal()|cpuTi
 archive|Work with ZIP archives without overwriting existing files.|zipFile(source, destination)|zipEntries(path)|zipText(path, entry)|unzipFile(path, entry, destination)
 terminal|Console formatting. Colors and cursor control require an interactive Windows console.|progressBar(done, total)|terminalColor(name)|cursorAt(column, row)|resetColors()
 requests|HTTPS requests and local HTTP testing. No automatic redirects.|get(url)|post(url, body)|putJson(url, body)|patch(url, body)|delete(url)|request(method, url, body, headers, timeoutMs)|upload(url, path)|download(url, path)|env(name)
+database|SQLite beside your script. Use ? placeholders and a list of parameters.|executeSql(path, sql, parameters)|querySql(path, sql, parameters)

@@ -13,7 +13,13 @@ print "Double is {twice(n)}" endl
 
 ## KAZE Language · Full distribution
 
-The full Windows build contains all 46 library groups, including the core group, with 264 documented signatures. See [the catalog](src/libraries.txt) and [function reference](src/help.txt). See [third-party notices](src/ThirdParty.txt). The portable CLI offers [a subset](src/portable.txt) without Windows GUI, audio, image, chart, clipboard or SQLite bindings.
+The full Windows build contains all 46 library groups, including the core group, with 264 documented signatures. See [the catalog](src/libraries.txt) and [function reference](src/help.txt). See [third-party notices](src/ThirdParty.txt). The portable CLI offers [a subset](src/portable.txt) without Windows GUI, audio, image, chart, or clipboard bindings.
+
+SQLite uses the OS SQLite 3 library (libsqlite3.so.0 on Linux). Run --libraries to inspect the installed catalog.
+
+### Linux and macOS
+
+Extract the matching .tar.gz for your platform and CPU. Run ./kaze-language --version inside the extracted folder. The CLI includes the .NET runtime. For Linux use a glibc distribution with ICU installed. On macOS builds are for Intel and Apple silicon. These beta builds are not notarized. You can also build locally with the .NET 8 SDK and bash scripts/package.sh followed by linux-x64, linux-arm64, osx-x64 or osx-arm64. Use the Windows version for native desktop features.
 
 ### Build and test
 
@@ -26,7 +32,7 @@ From the repository root on Windows with .NET Framework 4.8 and PowerShell, run
 ./kaze-language.exe --libraries
 ~~~
 
-For the portable command line on Windows, Linux or macOS with the .NET 8 SDK, run the following. Platform CI is configured. Linux and macOS results are pending.
+For the portable command line on Windows, Linux or macOS with the .NET 8 SDK, run the following. Platform CI is configured. See the Actions tab for platform test results.
 
 ~~~sh
 dotnet run -c Release -- tests/smoke.kz

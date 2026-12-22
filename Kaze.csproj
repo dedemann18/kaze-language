@@ -4,10 +4,12 @@
     <OutputType>Exe</OutputType>
     <AssemblyName>kaze-language</AssemblyName>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
-    <DefineConstants>PORTABLE</DefineConstants>
+    <DefineConstants>$(DefineConstants);PORTABLE</DefineConstants>
+    <DebugType>embedded</DebugType>
+    <Version>0.12.0</Version>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Remove="src/Windows.cs;src/Canvas.cs;src/Sql.cs" />
+    <Compile Remove="src/Windows.cs;src/Canvas.cs" />
     <EmbeddedResource Include="src/portable.txt" LogicalName="libraries.txt" />
   </ItemGroup>
 </Project>

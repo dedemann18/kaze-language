@@ -5,6 +5,7 @@ using System.Threading;
 static class Cli {
     [STAThread] static int Main(string[] args){
         Console.OutputEncoding=new UTF8Encoding(false);
+        if(Console.IsInputRedirected)Console.InputEncoding=new UTF8Encoding(false);
         var rt=new Runtime(Console.Write,Console.ReadLine);
         string file=null,source="";
         using(var stop=new CancellationTokenSource()){

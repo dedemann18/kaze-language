@@ -229,8 +229,10 @@ sealed partial class Runtime {
             case "memoryTotal":var status=new byte[64];status[0]=64;if(!GlobalMemoryStatusEx(status))throw new Exception("Memory size unavailable.");return (double)BitConverter.ToUInt64(status,8);
             case "copyTextToClipboard":return Clip(Text(x));
             case "clipboardText":return Clip(null);
-            case "querySql":case "executeSql":return Sql(PathFor(x),Text(y),ListOf(a[2]),op=="querySql");
 #endif
+            case "querySql":case "executeSql":
+                try{return Sql(PathFor(x),Text(y),ListOf(a[2]),op=="querySql");}
+                catch(DllNotFoundException){throw new Exception("SQLite is unavailable. Install the system SQLite 3 runtime.");}
             case "zipFile":
                 string src=PathFor(x);
                 if(!File.Exists(src))throw new FileNotFoundException("Missing ZIP source.",src);

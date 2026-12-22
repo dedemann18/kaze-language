@@ -49,6 +49,13 @@ sealed partial class Runtime {
         Arity=new Dictionary<string,int>(libraryArity);
     }
     static Runtime() {
+#if PORTABLE
+        System.Runtime.InteropServices.NativeLibrary.SetDllImportResolver(typeof(Runtime).Assembly,(name,asm,flags)=>{
+            if(name!="winsqlite3.dll" || OperatingSystem.IsWindows())return IntPtr.Zero;
+            string library=OperatingSystem.IsMacOS()?"/usr/lib/libsqlite3.dylib":"libsqlite3.so.0";
+            return System.Runtime.InteropServices.NativeLibrary.Load(library);
+        });
+#else
         AppDomain.CurrentDomain.AssemblyResolve+=delegate(object sender,ResolveEventArgs args) {
             if(new AssemblyName(args.Name).Name!="System.Numerics.Vectors") return null;
             using(var data=Resources.Open("System.Numerics.Vectors.dll")) {
@@ -56,6 +63,7 @@ sealed partial class Runtime {
                 using(var buffer=new MemoryStream()) {data.CopyTo(buffer);return Assembly.Load(buffer.ToArray());}
             }
         };
+#endif
         foreach (var row in Resources.Read("libraries.txt").Split('\n')) {
             var fields = row.Split('|');
             foreach (var sig in fields.Skip(2)) {
