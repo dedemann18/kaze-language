@@ -1,4 +1,4 @@
-# Kaze 0.12 language specification
+# Kaze 1.0.0 language specification
 
 ## Source and execution
 
@@ -51,4 +51,4 @@ From low to high, binary precedence is OR, AND, equality, ordering, addition and
 | input(prompt) | One automatically typed line |
 | inputText(prompt) | One line kept as text, including leading zeroes |
 
-See the example programs for complete source. This document describes the common language. Compiler limits and diagnostic wording can evolve throughout the beta.
+See the example programs for complete source. This document describes the common language. Compiler limits and diagnostic wording can evolve in subsequent releases.

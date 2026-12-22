@@ -6,7 +6,7 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <DefineConstants>$(DefineConstants);PORTABLE</DefineConstants>
     <DebugType>embedded</DebugType>
-    <Version>0.12.0</Version>
+    <Version>1.0.0</Version>
   </PropertyGroup>
   <ItemGroup>
     <Compile Remove="src/Windows.cs;src/Canvas.cs" />

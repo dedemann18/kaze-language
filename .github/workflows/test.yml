@@ -5,6 +5,7 @@ permissions:
 jobs:
   portable:
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
@@ -23,6 +24,13 @@ jobs:
           case "$RUNNER_OS" in Linux) os=linux ;; macOS) os=osx ;; esac
           bash scripts/package.sh "$os-$arch"
           bash tests/unix.sh "$PWD/dist/kaze-language-$os-$arch/kaze-language"
+      - name: Package the second Mac architecture
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          if [[ $(uname -m) == arm64 ]]; then other=x64; else other=arm64; fi
+          bash scripts/package.sh osx-$other
+          codesign --verify dist/kaze-language-osx-$other/kaze-language
       - uses: actions/upload-artifact@v4
         if: runner.os != 'Windows'
         with:

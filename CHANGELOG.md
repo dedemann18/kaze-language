@@ -1,3 +1,3 @@
-# 0.12.0 Gust · beta
+# 1.0.0 Tempest
 
 Adds HTTPS requests, environment reads, local package updates and a portable console target.

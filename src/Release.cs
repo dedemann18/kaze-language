@@ -5,8 +5,8 @@ using System.Reflection;
 [assembly: AssemblyFileVersion(Release.Number + ".0")]
 [assembly: AssemblyInformationalVersion(Release.Label)]
 static class Release {
-    public const string Number = "0.12.0";
-    public const string Name = "Gust";
+    public const string Number = "1.0.0";
+    public const string Name = "Tempest";
     public const string Label = Number + " " + Name;
     public const string Title = "Kaze " + Label;
 }

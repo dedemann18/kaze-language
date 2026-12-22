@@ -1,4 +1,6 @@
-# Kaze 0.12.0 Gust
+# Kaze 1.0.0 Tempest
+
+[Downloads](https://github.com/dedemann18/kaze-language/releases/tag/v1.0.0) · [Kaze Language](https://github.com/dedemann18/kaze-language) · [Kaze Core](https://github.com/dedemann18/kaze-core) · [Kaze IDE](https://github.com/dedemann18/kaze-ide)
 
 Kaze is a programming language for people learning to read and write code.
 
@@ -19,7 +21,7 @@ SQLite uses the OS SQLite 3 library (libsqlite3.so.0 on Linux). Run --libraries 
 
 ### Linux and macOS
 
-Extract the matching .tar.gz for your platform and CPU. Run ./kaze-language --version inside the extracted folder. The CLI includes the .NET runtime. For Linux use a glibc distribution with ICU installed. On macOS builds are for Intel and Apple silicon. These beta builds are not notarized. You can also build locally with the .NET 8 SDK and bash scripts/package.sh followed by linux-x64, linux-arm64, osx-x64 or osx-arm64. Use the Windows version for native desktop features.
+Extract the matching .tar.gz for your platform and CPU. Run ./kaze-language --version inside the extracted folder. The CLI includes the .NET runtime. For Linux use a glibc distribution with ICU installed. On macOS builds are for Intel and Apple silicon. These builds are not notarized. You can also build locally with the .NET 8 SDK and bash scripts/package.sh followed by linux-x64, linux-arm64, osx-x64 or osx-arm64. Use the Windows version for native desktop features.
 
 ### Build and test
 
