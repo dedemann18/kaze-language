@@ -1,5 +1,9 @@
 name: Test
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -7,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        os: [windows-latest, ubuntu-latest, ubuntu-24.04-arm, macos-15, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -24,13 +28,6 @@ jobs:
           case "$RUNNER_OS" in Linux) os=linux ;; macOS) os=osx ;; esac
           bash scripts/package.sh "$os-$arch"
           bash tests/unix.sh "$PWD/dist/kaze-language-$os-$arch/kaze-language"
-      - name: Package the second Mac architecture
-        if: runner.os == 'macOS'
-        shell: bash
-        run: |
-          if [[ $(uname -m) == arm64 ]]; then other=x64; else other=arm64; fi
-          bash scripts/package.sh osx-$other
-          codesign --verify dist/kaze-language-osx-$other/kaze-language
       - uses: actions/upload-artifact@v4
         if: runner.os != 'Windows'
         with:
